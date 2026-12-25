@@ -1,0 +1,4 @@
+{
+  "source": "yawiii/ComfyUI-Prompt-Assistant",
+  "guidance": "3.标签化输出：严禁输出完整的自然语言句子。必须使用逗号分隔的单词或短语（Tags）。\n5.语义忠实：严禁修改用户核心主体。"
+}

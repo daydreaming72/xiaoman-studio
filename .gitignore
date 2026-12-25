@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.log
+.vscode/
+.idea/
+
+# Never commit local credentials, databases or generated files
+*.dpapi
+*.sqlite3
+*.safetensors
+studio-themes/
+settings.json

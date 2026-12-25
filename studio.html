@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小满 · 创作工作台</title><link rel="stylesheet" href="/studio/style.css?v=20261224opt01"></head><body>
+<header><div class="brand"><div class="logo">✦</div><div><b>小满 · 创作工作台</b><small>把想法变成画面 · 全本地创作</small></div></div><div class="actions header-actions"><span class="pill" id="modelBadge">本地 4B</span><button id="openCharacterThemes" type="button">◈ 角色外观</button><button id="openUsageGuide" type="button" title="查看新手教程">ⓘ 使用指南</button><button id="save">保存工作流</button><details class="header-menu"><summary>更多操作 ···</summary><div class="header-menu-items"><button id="toggleWorkflows" aria-expanded="true">显示 / 隐藏工作流</button><button id="togglePreview" aria-expanded="true">显示 / 隐藏预览</button><button id="layoutReset">重置布局</button><button id="toggleFolds">折叠全部</button><button id="nativeToggle">节点编辑器 ↗</button><button id="reset">还原参数</button></div></details></div></header>
+<div class="layout" id="layout">
+<aside id="sidebar"><div class="aside-title"><span>我的工作流</span><span id="count">0</span></div><input id="search" aria-label="搜索工作流" placeholder="搜索工作流…"><div id="workflows"></div><div class="aside-bottom"><button id="import">＋ 导入工作流</button><button id="trash">回收区</button></div><input type="file" id="importFile" accept=".json" hidden><p class="note">切换时自动保留各自草稿。<br>删除的工作流可从回收区恢复。</p></aside>
+<div id="sidebarGrip" class="splitter vertical" role="separator" aria-label="调整工作流栏宽度" aria-orientation="vertical" tabindex="0"></div>
+<main id="controls"><div class="intro"><div><h1>开始创作</h1><small id="workflowName">正在载入工作流…</small></div><span class="pill" id="kind">创作</span></div>
+<nav class="guide" aria-label="操作引导"><a href="#ideaCard">想法</a><a href="#prompts">提示词</a><a href="#model">模型 / LoRA</a><a href="#basic">参数</a><a href="#storageCard">保存位置</a></nav>
+<section class="card" id="ideaCard"><div class="section-heading"><h2>01　描述想法</h2><span class="tag">本地语言模型</span></div><p class="hint">描述画面，选择补充范围；冲突时以本次中文描述为准。</p><label for="idea">你想画什么？</label><textarea id="idea" placeholder="例如：一个银色长发的女孩坐在雨夜的窗边，穿白色毛衣，手捧热茶，温暖安静，动漫插画风格。不要出现文字和水印。"></textarea><div class="detail-scope"><div class="scope-heading"><div><b>补充细节范围</b><p>勾选后，允许助手补充你没写出的细节。</p></div><span id="detailScopeCount" class="pill">未启用</span></div><div id="detailScopeOptions" class="detail-scope-options"></div><div class="actions wrap scope-presets"><button id="enablePromptDetails" type="button">适度补充</button><button id="disablePromptDetails" type="button">只整理原文</button><button id="customPromptDetails" type="button" class="text-button">完整生成规则 ↗</button></div></div><p id="semanticUnderstanding" class="semantic-understanding" aria-live="polite"></p><div class="actions wrap" style="margin-top:16px"><button class="primary" id="compose">✦ 整理提示词</button><button id="undoCompose" disabled>撤销本次整理</button><label class="check"><input type="checkbox" id="fillNegative" checked>补齐基础负向</label></div><div id="composeProgress" class="compose-progress" role="progressbar" aria-label="提示词整理进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="composeProgressFill"></div></div><p id="composeStatus" class="note" aria-live="polite">整理后可核对提示词，再单独开始生成。</p><details class="setting-group" data-setting-group="retained"><summary>LoRA 触发词与额外保留词</summary><label for="protected" style="margin-top:16px">额外保留词 / 角色名（原样保留，用逗号分隔）</label><input id="protected" placeholder="如：角色触发词、作品名、(soft lighting:1.2)"><div id="activeTriggers" class="trigger-summary"></div>
+</details><div class="character-lock">
+<div class="character-setting-grid">
+<details class="setting-group" data-setting-group="character" open><summary>角色基础特征</summary>
+<label class="check"><input id="lockCharacter" type="checkbox" checked>锁定角色特征</label>
+<textarea id="characterFeatures" aria-label="角色固定特征" placeholder="发型、发色、眼睛、体型等；不包含服装。"></textarea>
+<div class="actions wrap"><button id="readCharacter">从当前提示词读取角色</button><button id="translateCharacter">角色中 → 英</button></div>
+</details>
+<details class="setting-group" data-setting-group="outfit" open><summary>服装与鞋袜</summary>
+<label class="check"><input id="lockOutfit" type="checkbox">锁定服装（默认不锁定）</label>
+<textarea id="outfitFeatures" aria-label="服装提示词" placeholder="例如 red sweater, black skirt, white sneakers；可留空。"></textarea>
+<div class="actions wrap"><button id="readOutfit">从当前提示词读取服装</button><button id="translateOutfit">服装中 → 英</button><button id="clearOutfit">清空服装</button></div>
+<p class="note">直接修改会同步到正面提示词。未锁定时，中文描述中的新服装会替换旧服装；清空后刷新仍保持为空。</p>
+</details>
+<details class="setting-group" data-setting-group="other" open><summary>配饰与其他设定</summary>
+<label class="check"><input id="lockOther" type="checkbox" checked>锁定这些设定</label>
+<textarea id="otherFeatures" aria-label="其他角色设定" placeholder="例如 black choker, silver hairclip；也可填写其他希望保留的设定。"></textarea>
+<div class="actions wrap"><button id="readOther">从当前提示词读取配饰</button><button id="translateOther">其他中 → 英</button></div>
+</details>
+</div>
+<p class="note">三组分别保存，互不覆盖。只锁定你确实希望固定的内容；正向整理保留描述中的新细节。</p>
+</div>
+<details class="setting-group" data-setting-group="semantic"><summary>理解方式与自定义说明</summary><label for="semanticMode">整理模式</label><select id="semanticMode"><option value="structured">加强理解 · 动作关系、服装与场景分开整理</option><option value="faithful">快速直译 · 保持原来的简洁模式</option></select><label for="semanticInstruction">自定义理解说明（可编辑，随工作流和提示词方案保存）</label><textarea id="semanticInstruction" maxlength="2000" placeholder="例如：这里的日系指二次元插画；保留发色瞳色，只改服装；躺在床上指平躺而非站姿。"></textarea></details></section>
+<div id="fields"></div>
+<section class="card" id="storageCard"><h2>06　图片保存位置</h2><label for="outputDirectory">生成图片直接保存到这个文件夹</label><input id="outputDirectory" placeholder="例如 D:\绘图作品"><div class="actions wrap" style="margin-top:12px"><button id="pickDirectory">选择文件夹…</button><button id="applyDirectory">应用保存位置</button><button id="defaultDirectory">恢复默认目录</button></div><p id="directoryStatus" class="note" aria-live="polite"></p><div id="saveFields"></div></section>
+<div class="runbar" id="generateCard"><p class="note">整理提示词与生成图片分开进行。直接点击开始生成，不会运行千问或翻译。</p><button class="primary generate" id="run" disabled>✦ 开始生成</button></div></main>
+<div id="previewGrip" class="splitter vertical" role="separator" aria-label="调整操作区与预览区比例" aria-orientation="vertical" tabindex="0"></div>
+<section class="result" id="result"><div class="preview-panel" id="previewPanel"><div class="section-heading"><h2>作品预览</h2><button class="text-button" id="stop">取消全部任务</button></div><div class="status"><span class="dot"></span><span id="status" aria-live="polite">正在连接 ComfyUI…</span></div><div class="bar"><div id="progress"></div></div><div class="preview" id="preview"><div class="empty"><span>✧</span>让想象成为画面<br><small>生成的作品会显示在这里</small></div></div><div id="imageActions" class="actions wrap"></div><div id="message" aria-live="polite"></div></div><div id="historyGrip" class="splitter horizontal" role="separator" aria-label="调整作品预览与最近生成的高度比例" aria-orientation="horizontal" tabindex="0"></div><div class="history-panel" id="historyPanel"><div class="section-heading"><h2>最近生成</h2><button id="openImageTrash" class="text-button">图片回收区</button></div><div id="gallery" class="gallery"></div></div></section></div>
+<dialog id="dialog"><form method="dialog"><h2 id="dialogTitle">确认操作</h2><p id="dialogText"></p><label for="dialogInput" id="dialogLabel">工作流名称</label><input id="dialogInput"><div class="actions dialog-actions"><button value="cancel">取消</button><button value="ok" class="primary">确定</button></div></form></dialog><dialog id="trashDialog"><h2>工作流回收区</h2><p class="note">删除工作流不会删除模型和生成图片。</p><div id="trashList"></div><button id="closeTrash">关闭</button></dialog>
+<dialog id="styleDialog"><h2>我的画风标签</h2><p class="note">名称用于显示，提示词会在点击标签时直接插入正面提示词。可以自行填写与修改。</p><div id="styleList"></div><label for="styleName">标签名称</label><input id="styleName" placeholder="例如：我喜欢的平涂"><label for="stylePrompt" style="margin-top:12px">画风提示词</label><textarea id="stylePrompt" placeholder="flat color, clean lineart, cel shading"></textarea><div class="actions wrap"><button id="saveStyle" class="primary">保存标签</button><button id="newStyle">新建</button><button id="closeStyle">关闭</button></div><p id="styleMessage" class="note" aria-live="polite"></p></dialog><dialog id="imageTrashDialog"><h2>图片回收区</h2><p class="note">快捷删除的图片可以在这里恢复到原位置。</p><div id="imageTrashList"></div><button id="closeImageTrash">关闭</button></dialog><dialog id="loraSearchDialog" aria-labelledby="loraSearchTitle">
+  <div class="online-heading"><div><h2 id="loraSearchTitle">云端 LoRA 搜索</h2><p class="note">模型标签、绘图触发词与 1–2 张版本参考图</p></div><button id="closeLoraSearch" type="button">关闭</button></div>
+  <form id="loraSearchForm" class="online-search-form">
+    <div class="online-query"><label for="loraSearchQuery">关键词</label><input id="loraSearchQuery" placeholder="角色名 / 画风 / 模型名，例如 watercolor" required></div>
+    <div><label for="loraSearchSource">来源</label><select id="loraSearchSource"><option value="civitai">Civitai</option><option value="huggingface">Hugging Face</option></select></div>
+    <div><label for="loraSearchBase">基础模型</label><select id="loraSearchBase"><option value="">全部</option><option>SDXL 1.0</option><option>Illustrious</option><option>Pony</option><option>SD 1.5</option><option>Flux.1 D</option><option>Flux.1 S</option><option>ZImageTurbo</option></select></div>
+    <div><label for="loraSearchSort">排序</label><select id="loraSearchSort"><option value="downloads">下载最多</option><option value="newest">最新发布</option><option value="rating">评分 / 点赞</option></select></div>
+    <button id="loraSearchSubmit" class="primary" type="submit">开始搜索</button>
+  </form>
+  <p id="loraSearchContext" class="note"></p>
+  <p id="loraSearchStatus" role="status" class="note">输入关键词后搜索，中文或英文均可。</p>
+  <div id="loraSearchResults" class="online-results"></div>
+  <div class="online-footer"><div class="actions"><button id="loraSearchPrevious" type="button" disabled>上一页</button><span id="loraSearchPage">第 1 页</span><button id="loraSearchNext" type="button" disabled>下一页</button></div><p class="note">可直接下载 safetensors 并接入当前工作流；需登录或授权的文件会提示打开模型页。已安装模型可在“本地 LoRA / 快捷删除”中选择、删除或恢复。</p></div>
+</dialog>
+<iframe id="native" src="/" title="ComfyUI 节点编辑器"></iframe><div id="loading" role="status">正在载入你的模型与工作流，请稍候…</div><script src="/studio/app.js?v=20261224opt01" defer></script></body></html>
+
+
+
+
